@@ -9,6 +9,7 @@
 
 [hidden]{display:none!important}.navigation{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}.navigation button{background:transparent;color:var(--green);border:1px solid var(--line);padding:12px 22px}.navigation button[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}.view-intro{margin:0 0 22px}.view-intro h2{font:normal 34px/1.2 Georgia,serif;margin:0 0 8px}.view-intro p{color:var(--muted);margin:0;max-width:740px}.report-status{margin:16px 0;color:var(--muted);min-height:24px}.report-status.error{color:#9c3429}.chart-wrap{overflow-x:auto;padding:0 16px}.history-chart{width:100%;min-width:760px;display:block}.history-chart text{font-family:system-ui,sans-serif;font-size:13px;fill:var(--muted)}.history-chart .grid{stroke:#e3e9df;stroke-width:1}.history-chart .trend{fill:none;stroke:var(--green);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.history-chart .point{fill:var(--green);stroke:white;stroke-width:2}.history-chart .unranked{fill:#fff;stroke:#87958b;stroke-width:1.5}.report-table{margin-top:24px}.report-table th{font-size:12px}.report-table td{font-size:15px}.report-controls select{max-width:100%}.report-note{padding:0 24px 20px;color:var(--muted);font-size:14px}.metric-note{font-size:13px;color:var(--muted)}.section-link{color:var(--green)}@media(max-width:520px){.navigation{gap:6px}.navigation button{flex:1;padding:11px 9px;font-size:14px}.view-intro h2{font-size:29px}}
 .award p.award-note{font-size:12px;margin-top:8px;color:#7a591c}.winner-note{display:block;white-space:normal;min-width:200px;max-width:360px;font-size:12px;font-weight:400;color:#7a591c;margin-top:5px}
+.team-profile{margin:18px 0 22px}.profile-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:0;padding:0 24px 24px}.profile-fields dt{font-size:13px;color:var(--muted);margin-bottom:5px}.profile-fields dd{margin:0;font-size:17px;font-weight:600;overflow-wrap:anywhere}@media(max-width:650px){.profile-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -29,6 +30,10 @@
 <div class="view-intro"><h2 id="historyTitle">A season in the rankings.</h2><p>Follow a team through every loaded poll in a season. See its high point, final standing, and the weeks it appeared in the rankings.</p></div>
 <div class="controls report-controls"><div><label for="historySeason">Season</label><select id="historySeason" disabled><option>Loading seasons…</option></select></div><div><label for="historyType">Poll type</label><select id="historyType" disabled><option>Choose a season</option></select></div><div><label for="historyTeam">Team</label><select id="historyTeam" disabled><option>Loading teams…</option></select></div><button id="refreshHistory" type="button">Refresh history</button></div>
 <p id="historyStatus" class="report-status" role="status" aria-live="polite">Choose a season and team.</p>
+<section class="panel team-profile" id="teamProfile" hidden aria-labelledby="teamProfileName">
+<div class="heading"><h2 id="teamProfileName">Team information</h2><p>Program profile · current information</p></div>
+<dl class="profile-fields"><div><dt>Abbreviation</dt><dd id="teamProfileAbbreviation">—</dd></div><div><dt>Mascot / nickname</dt><dd id="teamProfileMascot">—</dd></div><div><dt>City</dt><dd id="teamProfileCity">—</dd></div><div><dt>State</dt><dd id="teamProfileState">—</dd></div></dl>
+</section>
 <div id="historyResults" hidden>
 <div class="stats"><div class="stat"><small>Best rank</small><b id="historyBest">—</b></div><div class="stat"><small id="historyFinalLabel">Final poll rank</small><b id="historyFinal">—</b></div><div class="stat"><small>Polls ranked</small><b id="historyCount">—</b></div></div>
 <section class="panel"><div class="heading"><h2 id="chartTitle">Ranking history</h2><p id="historyCoverage"></p></div><div class="chart-wrap" id="historyChart"></div><p class="report-note">No. 1 is at the top. Hollow markers (NR) mean no ranking is stored for that team in that poll; lines stop at those gaps. Missing poll editions are not plotted. Hover over a point for its date and rank, or read the full table below.</p></section>
@@ -159,16 +164,16 @@ document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener
 async function initializeHistory(){
  const token=++historyCatalogVersion;++historyVersion;historyReady=true;
  const priorSeason=$('historySeason').value, priorTeam=$('historyTeam').value;
- $('historyResults').hidden=true;$('refreshHistory').disabled=true;['historySeason','historyTeam','historyType'].forEach(id=>$(id).disabled=true);
+ $('teamProfile').hidden=true;$('historyResults').hidden=true;$('refreshHistory').disabled=true;['historySeason','historyTeam','historyType'].forEach(id=>$(id).disabled=true);
  reportStatus('historyStatus','Loading seasons and teams from Supabase…');
  try{
-  const [ss,tt]=await Promise.all([get('season',{select:'season_id,year',order:'year.desc,season_id.asc'}),get('team',{select:'team_id,team_name',order:'team_name.asc,team_id.asc'})]);
+  const [ss,tt]=await Promise.all([get('season',{select:'season_id,year',order:'year.desc,season_id.asc'}),get('team',{select:'team_id,team_name,abbreviation,mascot,city,state',order:'team_name.asc,team_id.asc'})]);
   if(token!==historyCatalogVersion)return;historySeasons=ss;historyTeams=tt;
   $('historySeason').innerHTML=ss.length?ss.map(s=>`<option value="${s.season_id}">${esc(s.year)}</option>`).join(''):'<option>No seasons available</option>';
   $('historyTeam').innerHTML=tt.length?tt.map(t=>`<option value="${t.team_id}">${esc(t.team_name)}</option>`).join(''):'<option>No teams available</option>';
   if(ss.some(s=>String(s.season_id)===priorSeason))$('historySeason').value=priorSeason;
   const defaultTeam=tt.find(t=>String(t.team_id)===priorTeam)||tt.find(t=>t.team_name==='Michigan');if(defaultTeam)$('historyTeam').value=defaultTeam.team_id;
-  $('historySeason').disabled=!ss.length;$('historyTeam').disabled=!tt.length;
+  $('historySeason').disabled=!ss.length;$('historyTeam').disabled=!tt.length;renderTeamProfile();
   if(!ss.length||!tt.length){reportStatus('historyStatus','No seasons or teams are available.');return;}
   await loadHistorySeason();
  }catch(error){if(token===historyCatalogVersion){historyReady=false;reportError('historyStatus',error);}}
@@ -191,7 +196,17 @@ async function loadHistorySeason(){
   $('historyType').disabled=false;$('historyTeam').disabled=false;renderHistory();
  }catch(error){if(token===historyVersion)reportError('historyStatus',error);}
 }
+function renderTeamProfile(){
+ const team=historyTeams.find(t=>String(t.team_id)===$('historyTeam').value);
+ $('teamProfile').hidden=!team;
+ if(!team)return;
+ $('teamProfileName').textContent=team.team_name;
+ for(const [field,id] of [['abbreviation','teamProfileAbbreviation'],['mascot','teamProfileMascot'],['city','teamProfileCity'],['state','teamProfileState']]){
+  $(id).textContent=team[field]?.trim()||'Not recorded';
+ }
+}
 function renderHistory(){
+ renderTeamProfile();
  const team=historyTeams.find(t=>String(t.team_id)===$('historyTeam').value);
  const season=historySeasons.find(s=>String(s.season_id)===$('historySeason').value);
  const editions=historyPolls.filter(p=>p.poll_type===$('historyType').value);
