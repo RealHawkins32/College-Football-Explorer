@@ -6,11 +6,16 @@
 <meta name="description" content="Explore college football polls and season award winners from a live Supabase database.">
 <style>
 :root{--ink:#142a23;--muted:#53665d;--green:#164e39;--gold:#dbb66b;--paper:#f4f3ed;--line:#d9dfd6}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}header{background:#102e24;color:white;padding:25px max(24px,calc((100vw - 1180px)/2));border-bottom:4px solid var(--gold)}.brand{display:flex;justify-content:space-between;align-items:center;gap:20px}.brand strong{letter-spacing:.14em;font-size:12px}.pill{font-size:12px;border:1px solid #809b8a;padding:6px 12px;border-radius:20px;color:#d5e5da}h1{font-size:clamp(32px,5vw,58px);line-height:1.08;letter-spacing:-.045em;margin:34px 0 14px;font-family:Georgia,serif;font-weight:normal}header p{color:#c5d5ca;max-width:680px;margin:0 0 20px}main{max-width:1228px;margin:auto;padding:28px 24px 50px}.controls{display:flex;align-items:end;gap:18px;background:white;border:1px solid var(--line);border-radius:12px;padding:22px;flex-wrap:wrap}label{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;margin-bottom:7px;text-transform:uppercase}select,input,button{font:inherit;border:1px solid #afbeb3;border-radius:6px;padding:11px 13px;background:white;color:var(--ink)}select{min-width:170px}#pollSelect{min-width:285px}button{cursor:pointer;background:var(--green);color:white;font-weight:600;border-color:var(--green)}button:hover{background:#226348}button:disabled,select:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #b88c39;outline-offset:3px}.connection{font-size:13px;color:var(--muted);margin:14px 0 24px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}.dot{width:8px;height:8px;border-radius:50%;background:#8d998f;display:inline-block}.dot.live{background:#237c4b}#notice{background:#fff6df;border:1px solid #d9bf7d;border-radius:8px;padding:16px 20px;margin:18px 0}#notice[hidden]{display:none}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0}.stat{padding:18px 22px;background:#e9eee7;border:1px solid var(--line);border-radius:9px}.stat small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}.stat b{display:block;font-size:25px;margin-top:4px}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);gap:22px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}.heading{padding:23px 24px 17px}.heading h2{margin:0 0 4px;font-family:Georgia,serif;font-size:27px;font-weight:normal}.heading p{margin:0;color:var(--muted);font-size:13px}.search{padding:0 24px 18px}.search input{width:100%;font-size:14px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th{background:#eef2ec;text-align:left;padding:12px 15px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}td{padding:13px 15px;border-bottom:1px solid #e9ede6}td:first-child{font-weight:700;color:var(--green)}td:nth-child(2){font-weight:600}tbody tr:hover{background:#f4f7f1}.numeric{text-align:right;font-variant-numeric:tabular-nums}.empty{padding:28px 24px;color:var(--muted);font-size:14px}.awards{padding:0 24px 12px}.award{border-top:1px solid var(--line);padding:20px 0}.award small{color:#7a591c;text-transform:uppercase;font-weight:700;letter-spacing:.06em;font-size:11px}.award h3{font-size:20px;margin:6px 0 2px}.award p{font-size:14px;color:var(--muted);margin:0}.footnote{padding:14px 24px;color:var(--muted);font-size:12px}details{margin-top:24px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:16px 22px}summary{cursor:pointer;font-weight:600}details p{font-size:14px;color:var(--muted)}pre{overflow:auto;background:#102e24;color:#d7e7dc;padding:20px;border-radius:8px;font-size:12px;line-height:1.7}footer{margin-top:28px;display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted)}@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:15px}.stat b{font-size:20px}}@media(max-width:520px){main{padding:18px 14px}.controls{padding:16px}.controls>div,select,#pollSelect{width:100%;min-width:0}.stats{grid-template-columns:1fr}.brand{align-items:start}.pill{white-space:nowrap}footer{display:block}}
+
+[hidden]{display:none!important}.navigation{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}.navigation button{background:transparent;color:var(--green);border:1px solid var(--line);padding:12px 22px}.navigation button[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}.view-intro{margin:0 0 22px}.view-intro h2{font:normal 34px/1.2 Georgia,serif;margin:0 0 8px}.view-intro p{color:var(--muted);margin:0;max-width:740px}.report-status{margin:16px 0;color:var(--muted);min-height:24px}.report-status.error{color:#9c3429}.chart-wrap{overflow-x:auto;padding:0 16px}.history-chart{width:100%;min-width:760px;display:block}.history-chart text{font-family:system-ui,sans-serif;font-size:13px;fill:var(--muted)}.history-chart .grid{stroke:#e3e9df;stroke-width:1}.history-chart .trend{fill:none;stroke:var(--green);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.history-chart .point{fill:var(--green);stroke:white;stroke-width:2}.history-chart .unranked{fill:#fff;stroke:#87958b;stroke-width:1.5}.report-table{margin-top:24px}.report-table th{font-size:12px}.report-table td{font-size:15px}.report-controls select{max-width:100%}.report-note{padding:0 24px 20px;color:var(--muted);font-size:14px}.metric-note{font-size:13px;color:var(--muted)}.section-link{color:var(--green)}@media(max-width:520px){.navigation{gap:6px}.navigation button{flex:1;padding:11px 9px;font-size:14px}.view-intro h2{font-size:29px}}
 </style>
 </head>
 <body>
 <header><div class="brand"><strong>COLLEGE FOOTBALL / EXPLORER</strong><span class="pill">Rankings &amp; awards</span></div><h1>Every season has a story.</h1><p>Explore the polls. Compare the seasons. Discover the players behind college football’s individual awards.</p></header>
 <main>
+<nav class="navigation" aria-label="Explore football"><button type="button" data-view="seasonView" aria-pressed="true" aria-controls="seasonView">Seasons</button><button type="button" data-view="historyView" aria-pressed="false" aria-controls="historyView">Team history</button><button type="button" data-view="awardView" aria-pressed="false" aria-controls="awardView">Awards</button></nav>
+<div id="seasonView">
+
 <section class="controls" aria-label="Select rankings"><div><label for="seasonSelect">Season</label><select id="seasonSelect" disabled><option>Loading seasons…</option></select></div><div><label for="pollSelect">Poll edition</label><select id="pollSelect" disabled><option>Select a season</option></select></div><button id="refresh" type="button">Refresh live data</button></section>
 <div class="connection" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="connection">Connecting to Supabase…</span></div>
 <div id="notice" role="alert" hidden></div>
@@ -18,6 +23,22 @@
 <div class="layout"><section class="panel" aria-labelledby="rankingTitle"><div class="heading"><h2 id="rankingTitle">The rankings</h2><p id="pollDescription">Select an available poll to explore its rankings.</p></div><div class="search"><label for="teamSearch">Find a team in this poll</label><input id="teamSearch" type="search" placeholder="Search team name…" autocomplete="off"></div><div class="scroll"><table><thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col" class="numeric">Points</th><th scope="col" class="numeric">1st votes</th><th scope="col">Record</th></tr></thead><tbody id="rankings"></tbody></table></div><div id="rankingEmpty" class="empty">Waiting for live data.</div><div class="footnote">Tied ranks are preserved. A dash means the value was not recorded.</div></section>
 <aside class="panel" aria-labelledby="awardTitle"><div class="heading"><h2 id="awardTitle">Season honors</h2><p id="awardDescription">Individual awards for the selected season.</p></div><div class="awards" id="awards"></div><div id="awardEmpty" class="empty">Waiting for live data.</div><div class="footnote">Awards apply to the season, independent of the selected poll. Position is the player’s primary college position.</div></aside></div>
 <details><summary>About the data &amp; SQL</summary><p id="coverage">Coverage is determined by the records available in the connected database.</p><p>All displayed results are fetched live from Supabase. No sample results are substituted if the connection fails. Final polls may be published in January of the following calendar year.</p><p>The query below joins seasons, polls, rankings, and teams. It filters to the selected poll and preserves the original rank values. Run it in Supabase’s SQL Editor for the demo.</p><button id="copySql" type="button">Copy selected-poll SQL</button><pre id="sql">Select a poll to generate the query.</pre></details>
+</div>
+<section id="historyView" hidden aria-labelledby="historyTitle">
+<div class="view-intro"><h2 id="historyTitle">A season in the rankings.</h2><p>Follow a team through every loaded poll in a season. See its high point, final standing, and the weeks it appeared in the rankings.</p></div>
+<div class="controls report-controls"><div><label for="historySeason">Season</label><select id="historySeason" disabled><option>Loading seasons…</option></select></div><div><label for="historyType">Poll type</label><select id="historyType" disabled><option>Choose a season</option></select></div><div><label for="historyTeam">Team</label><select id="historyTeam" disabled><option>Loading teams…</option></select></div><button id="refreshHistory" type="button">Refresh history</button></div>
+<p id="historyStatus" class="report-status" role="status" aria-live="polite">Choose a season and team.</p>
+<div id="historyResults" hidden>
+<div class="stats"><div class="stat"><small>Best rank</small><b id="historyBest">—</b></div><div class="stat"><small>Final poll rank</small><b id="historyFinal">—</b></div><div class="stat"><small>Polls ranked</small><b id="historyCount">—</b></div></div>
+<section class="panel"><div class="heading"><h2 id="chartTitle">Ranking history</h2><p id="historyCoverage"></p></div><div class="chart-wrap" id="historyChart"></div><p class="report-note">No. 1 is at the top. Hollow markers (NR) mean no ranking is stored for that team in that poll; lines stop at those gaps. Missing poll editions are not plotted. Hover over a point for its date and rank, or read the full table below.</p></section>
+<section class="panel report-table"><div class="heading"><h2>Poll by poll</h2><p>Records and voting totals reflect each poll’s publication date.</p></div><div class="scroll"><table><thead><tr><th scope="col">Published</th><th scope="col">Edition</th><th scope="col">Rank</th><th scope="col" class="numeric">Points</th><th scope="col" class="numeric">1st votes</th><th scope="col">Record</th></tr></thead><tbody id="historyRows"></tbody></table></div></section>
+</div></section>
+<section id="awardView" hidden aria-labelledby="awardHistoryTitle">
+<div class="view-intro"><h2 id="awardHistoryTitle">The names behind the honors.</h2><p>Select an individual award to explore its winners across all seasons loaded in the database.</p></div>
+<div class="controls report-controls"><div><label for="awardSelect">Award</label><select id="awardSelect" disabled><option>Loading awards…</option></select></div><button id="refreshAwardHistory" type="button">Refresh award winners</button></div>
+<p id="awardHistoryStatus" class="report-status" role="status" aria-live="polite">Select an award.</p>
+<section class="panel" id="awardHistoryResults" hidden><div class="heading"><h2 id="selectedAwardName"></h2><p id="selectedAwardDescription"></p></div><div class="scroll"><table><thead><tr><th scope="col">Season</th><th scope="col">Winner</th><th scope="col">Team</th><th scope="col">Primary position</th><th scope="col" class="numeric">Votes</th></tr></thead><tbody id="awardHistoryRows"></tbody></table></div><p class="footnote">Only recorded winners are shown; gaps do not mean an award was not given. Co-winners appear on separate rows. Position is the player’s primary college position. A dash means a value was not recorded.</p></section>
+</section>
 <footer><span>Shane Hawkins · ACC 556 · Application prototype</span><span>College Football Rankings &amp; Awards</span></footer>
 </main>
 <script>
@@ -107,5 +128,115 @@ async function initialize(){
 }
 $('seasonSelect').addEventListener('change',selectSeason);$('pollSelect').addEventListener('change',selectPoll);$('teamSearch').addEventListener('input',renderRanks);$('refresh').addEventListener('click',initialize);
 $('copySql').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sql').textContent);$('copySql').textContent='Copied';setTimeout(()=>$('copySql').textContent='Copy selected-poll SQL',2000);}catch{notice('Select and copy the SQL text below manually.');}});
+
+// Independent report state keeps season browsing unchanged.
+let historyVersion=0, awardHistoryVersion=0, historyCatalogVersion=0;
+let historySeasons=[], historyTeams=[], historyPolls=[], historyRankings=[], awardCatalog=[];
+let historyReady=false, awardsReady=false;
+const editionLabel=p=>p.is_final?'Final':p.week_number===0?'Preseason':`Week ${p.week_number}`;
+const recordText=r=>!r||r.wins==null||r.losses==null?'—':`${r.wins}–${r.losses}${r.ties?`–${r.ties}`:''}`;
+function reportStatus(id,message,error=false){$(id).textContent=message;$(id).classList.toggle('error',error);}
+function reportError(id,error){reportStatus(id,error.name==='AbortError'?'The request timed out. Please use the refresh button to try again.':`${error.message||'Data could not be loaded.'} Please try refreshing.`,true);}
+document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('[data-view]').forEach(b=>{const active=b===button;b.setAttribute('aria-pressed',String(active));$(b.dataset.view).hidden=!active;});
+ if(button.dataset.view==='historyView'&&!historyReady)initializeHistory();
+ if(button.dataset.view==='awardView'&&!awardsReady)initializeAwardHistory();
+}));
+async function initializeHistory(){
+ const token=++historyCatalogVersion;++historyVersion;historyReady=true;
+ const priorSeason=$('historySeason').value, priorTeam=$('historyTeam').value;
+ $('historyResults').hidden=true;$('refreshHistory').disabled=true;['historySeason','historyTeam','historyType'].forEach(id=>$(id).disabled=true);
+ reportStatus('historyStatus','Loading seasons and teams from Supabase…');
+ try{
+  const [ss,tt]=await Promise.all([get('season',{select:'season_id,year',order:'year.desc,season_id.asc'}),get('team',{select:'team_id,team_name',order:'team_name.asc,team_id.asc'})]);
+  if(token!==historyCatalogVersion)return;historySeasons=ss;historyTeams=tt;
+  $('historySeason').innerHTML=ss.length?ss.map(s=>`<option value="${s.season_id}">${esc(s.year)}</option>`).join(''):'<option>No seasons available</option>';
+  $('historyTeam').innerHTML=tt.length?tt.map(t=>`<option value="${t.team_id}">${esc(t.team_name)}</option>`).join(''):'<option>No teams available</option>';
+  if(ss.some(s=>String(s.season_id)===priorSeason))$('historySeason').value=priorSeason;
+  const defaultTeam=tt.find(t=>String(t.team_id)===priorTeam)||tt.find(t=>t.team_name==='Michigan');if(defaultTeam)$('historyTeam').value=defaultTeam.team_id;
+  $('historySeason').disabled=!ss.length;$('historyTeam').disabled=!tt.length;
+  if(!ss.length||!tt.length){reportStatus('historyStatus','No seasons or teams are available.');return;}
+  await loadHistorySeason();
+ }catch(error){if(token===historyCatalogVersion){historyReady=false;reportError('historyStatus',error);}}
+ finally{if(token===historyCatalogVersion)$('refreshHistory').disabled=false;}
+}
+async function loadHistorySeason(){
+ const token=++historyVersion, seasonId=$('historySeason').value;
+ $('historyResults').hidden=true;$('historyType').disabled=true;$('historyTeam').disabled=true;historyPolls=[];historyRankings=[];
+ reportStatus('historyStatus','Loading poll editions and rankings…');
+ try{
+  const editions=await get('poll',{select:'poll_id,poll_type,week_number,poll_date,is_final',season_id:`eq.${seasonId}`,order:'poll_date.asc,poll_id.asc'});
+  if(token!==historyVersion)return;
+  const types=[...new Set(editions.map(p=>p.poll_type))].sort();
+  $('historyType').innerHTML=types.length?types.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join(''):'<option>No polls available</option>';
+  if(types.includes('AP'))$('historyType').value='AP';
+  if(!editions.length){reportStatus('historyStatus','No polls are available for this season.');$('historyTeam').disabled=false;return;}
+  // Inner join limits the report to one season while pagination supports larger datasets.
+  const rows=await get('ranking',{select:'ranking_id,poll_id,team_id,rank,points,first_place_votes,wins,losses,ties,poll:poll!inner(season_id)', 'poll.season_id':`eq.${seasonId}`,order:'ranking_id.asc'});
+  if(token!==historyVersion)return;historyPolls=editions;historyRankings=rows;
+  $('historyType').disabled=false;$('historyTeam').disabled=false;renderHistory();
+ }catch(error){if(token===historyVersion)reportError('historyStatus',error);}
+}
+function renderHistory(){
+ const team=historyTeams.find(t=>String(t.team_id)===$('historyTeam').value);
+ const season=historySeasons.find(s=>String(s.season_id)===$('historySeason').value);
+ const editions=historyPolls.filter(p=>p.poll_type===$('historyType').value);
+ if(!team||!season||!editions.length){$('historyResults').hidden=true;return;}
+ const byPoll=new Map(historyRankings.filter(r=>r.team_id===team.team_id).map(r=>[r.poll_id,r]));
+ const items=editions.map(p=>({poll:p,row:byPoll.get(p.poll_id)}));
+ const ranks=items.filter(x=>x.row).map(x=>x.row.rank);const finals=items.filter(x=>x.poll.is_final);const lastFinal=finals.at(-1);
+ $('historyBest').textContent=ranks.length?'No. '+Math.min(...ranks):'Not ranked';
+ $('historyFinal').textContent=!lastFinal?'Not loaded':lastFinal.row?'No. '+lastFinal.row.rank:'Not ranked';
+ $('historyCount').textContent=`${ranks.length} / ${editions.length}`;
+ $('chartTitle').textContent=`${team.team_name} · ${season.year} ${$('historyType').value}`;
+ $('historyCoverage').textContent=`${editions.length} loaded poll${editions.length===1?'':'s'} · ${dateText(editions[0].poll_date)} – ${dateText(editions.at(-1).poll_date)}. ${editions.every(p=>p.is_final)?'Only the final poll is loaded; weekly trends are not available.':'Coverage reflects the poll editions stored in the database.'}`;
+ $('historyRows').innerHTML=items.map(({poll:p,row:r})=>`<tr><td>${esc(dateText(p.poll_date))}</td><td>${esc(editionLabel(p))}</td><td>${r?esc(r.rank):'NR'}</td><td class="numeric">${esc(display(r?.points))}</td><td class="numeric">${esc(display(r?.first_place_votes))}</td><td>${esc(recordText(r))}</td></tr>`).join('');
+ $('historyChart').innerHTML=historySvg(items,team.team_name);
+ $('historyResults').hidden=false;
+ reportStatus('historyStatus',ranks.length?'Live Supabase data · report updated '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'No ranking is recorded for this team in the selected season’s loaded polls.');
+}
+function historySvg(items,name){
+ const width=Math.max(880,items.length*58),height=410,left=48,right=28,top=24,bottom=300,nrY=330;
+ const maxRank=Math.max(25,...items.map(x=>x.row?.rank||0));
+ const x=i=>items.length===1?(width+left-right)/2:left+i*(width-left-right)/(items.length-1);
+ const y=rank=>top+(rank-1)*(bottom-top)/(maxRank-1);
+ const ticks=[1,5,10,15,20,25];if(maxRank>25)ticks.push(maxRank);
+ let svg=`<svg class="history-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(name)} ranking history. Rank one is highest. Full values are in the poll-by-poll table."><title>${esc(name)} ranking history</title>`;
+ svg+=ticks.map(rank=>`<line class="grid" x1="${left}" x2="${width-right}" y1="${y(rank)}" y2="${y(rank)}"/><text x="${left-12}" y="${y(rank)+4}" text-anchor="end">${rank}</text>`).join('');
+ svg+=`<text x="${left-12}" y="${nrY+4}" text-anchor="end">NR</text>`;
+ let path='';items.forEach((item,i)=>{if(item.row){path+=(i&&items[i-1].row?'L':'M')+`${x(i)},${y(item.row.rank)} `;}});
+ svg+=`<path class="trend" d="${path}"/>`;
+ items.forEach(({poll:p,row:r},i)=>{const tip=`${dateText(p.poll_date)} · ${editionLabel(p)} · ${r?'Rank '+r.rank:'No ranking recorded'}`;svg+=`<circle class="${r?'point':'unranked'}" cx="${x(i)}" cy="${r?y(r.rank):nrY}" r="5"><title>${esc(tip)}</title></circle><text transform="translate(${x(i)},354) rotate(-40)" text-anchor="end">${esc(new Date(p.poll_date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}))}</text>`;});
+ return svg+'</svg>';
+}
+async function initializeAwardHistory(){
+ const token=++awardHistoryVersion;awardsReady=true;const previous=$('awardSelect').value;
+ $('refreshAwardHistory').disabled=true;$('awardSelect').disabled=true;$('awardHistoryResults').hidden=true;reportStatus('awardHistoryStatus','Loading awards from Supabase…');
+ try{
+  const catalog=await get('award',{select:'award_id,award_name,description',order:'award_name.asc,award_id.asc'});
+  if(token!==awardHistoryVersion)return;awardCatalog=catalog;
+  $('awardSelect').innerHTML=catalog.length?catalog.map(a=>`<option value="${a.award_id}">${esc(a.award_name)}</option>`).join(''):'<option>No awards available</option>';
+  const choice=catalog.find(a=>String(a.award_id)===previous)||catalog.find(a=>a.award_name==='Heisman Trophy');if(choice)$('awardSelect').value=choice.award_id;
+  $('awardSelect').disabled=!catalog.length;
+  if(catalog.length)await loadAwardHistory();else reportStatus('awardHistoryStatus','No award definitions are available.');
+ }catch(error){if(token===awardHistoryVersion){awardsReady=false;reportError('awardHistoryStatus',error);}}
+ finally{$('refreshAwardHistory').disabled=false;}
+}
+async function loadAwardHistory(){
+ const token=++awardHistoryVersion;const award=awardCatalog.find(a=>String(a.award_id)===$('awardSelect').value);
+ $('awardHistoryResults').hidden=true;if(!award)return;reportStatus('awardHistoryStatus','Loading winners across all recorded seasons…');
+ try{
+  const rows=await get('award_winner',{select:'award_winner_id,vote_total,season:season(year),player:player(player_name,position),team:team(team_name)',award_id:`eq.${award.award_id}`,order:'award_winner_id.asc'});
+  if(token!==awardHistoryVersion)return;
+  rows.sort((a,b)=>(b.season?.year||0)-(a.season?.year||0)||(a.player?.player_name||'').localeCompare(b.player?.player_name||''));
+  $('selectedAwardName').textContent=award.award_name;$('selectedAwardDescription').textContent=award.description||'Individual award winners by season.';
+  $('awardHistoryRows').innerHTML=rows.map(r=>`<tr><td>${esc(display(r.season?.year))}</td><td>${esc(r.player?.player_name||'Unknown player')}</td><td>${esc(r.team?.team_name||'Unknown team')}</td><td>${esc(display(r.player?.position))}</td><td class="numeric">${esc(display(r.vote_total))}</td></tr>`).join('');
+  $('awardHistoryResults').hidden=!rows.length;
+  reportStatus('awardHistoryStatus',rows.length?`Live Supabase data · ${rows.length} winner${rows.length===1?'':'s'} across ${new Set(rows.map(r=>r.season?.year)).size} recorded seasons.`:'No winners have been loaded for this award yet. Choose another award.');
+ }catch(error){if(token===awardHistoryVersion)reportError('awardHistoryStatus',error);}
+}
+$('historySeason').addEventListener('change',loadHistorySeason);$('historyType').addEventListener('change',renderHistory);$('historyTeam').addEventListener('change',renderHistory);$('refreshHistory').addEventListener('click',initializeHistory);
+$('awardSelect').addEventListener('change',loadAwardHistory);$('refreshAwardHistory').addEventListener('click',initializeAwardHistory);
+
 initialize();
 </script></body></html>
