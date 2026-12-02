@@ -17,7 +17,7 @@
 <nav class="navigation" aria-label="Explore football"><button type="button" data-view="seasonView" aria-pressed="true" aria-controls="seasonView">Seasons</button><button type="button" data-view="historyView" aria-pressed="false" aria-controls="historyView">Team history</button><button type="button" data-view="awardView" aria-pressed="false" aria-controls="awardView">Awards</button></nav>
 <div id="seasonView">
 
-<section class="controls" aria-label="Select rankings"><div><label for="seasonSelect">Season</label><select id="seasonSelect" disabled><option>Loading seasons…</option></select></div><div><label for="pollSelect">Poll edition</label><select id="pollSelect" disabled><option>Select a season</option></select></div><button id="refresh" type="button">Refresh live data</button></section>
+<section class="controls" aria-label="Select rankings"><div><label for="seasonSelect">Season</label><select id="seasonSelect" disabled><option>Loading seasons…</option></select></div><div><label for="seasonPollType">Poll type</label><select id="seasonPollType" disabled><option>Choose a season</option></select></div><div><label for="pollSelect">Poll edition</label><select id="pollSelect" disabled><option>Select a season</option></select></div><button id="refresh" type="button">Refresh live data</button></section>
 <div class="connection" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="connection">Connecting to Supabase…</span></div>
 <div id="notice" role="alert" hidden></div>
 <section class="stats" aria-label="Selected poll summary"><div class="stat"><small>Number one</small><b id="leader">—</b></div><div class="stat"><small>Ranked teams in poll</small><b id="teamCount">—</b></div><div class="stat"><small>Published</small><b id="published">—</b></div></section>
@@ -99,8 +99,17 @@ async function selectPoll(){
   status('Live Supabase response · '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}),true);
  }catch(error){if(version===pollVersion&&seasonToken===seasonVersion){resetRanks('Rankings could not be loaded.');fail(error);}}
 }
+async function selectSeasonPollType(){
+ const editions=polls.filter(p=>p.poll_type===$('seasonPollType').value);
+ $('teamSearch').value='';
+ $('pollSelect').innerHTML=editions.length?editions.map(p=>`<option value="${p.poll_id}">${esc(editionLabel(p))} · ${esc(dateText(p.poll_date))}</option>`).join(''):'<option>No polls available</option>';
+ $('pollSelect').disabled=!editions.length;
+ if(editions.length){$('pollSelect').value=String(editions[0].poll_id);await selectPoll();}
+ else{++pollVersion;resetRanks('No polls are available for this poll type.');$('pollDescription').textContent='No poll editions available.';status('Connected to Supabase · no polls for this selection',true);}
+}
 async function selectSeason(){
  const version=++seasonVersion;++pollVersion;const id=$('seasonSelect').value;
+ const previousType=$('seasonPollType').value;$('seasonPollType').disabled=true;
  polls=[];resetRanks();$('teamSearch').value='';$('awards').innerHTML='';$('awardEmpty').hidden=false;$('awardEmpty').textContent='Loading award winners…';
  $('pollSelect').disabled=true;$('pollSelect').innerHTML='<option>Loading polls…</option>';notice('');status('Loading season…');
  const year=seasons.find(s=>String(s.season_id)===id)?.year;$('awardDescription').textContent=`${year} season · player and coach award winners`;
@@ -111,15 +120,17 @@ async function selectSeason(){
   ]);
   if(version!==seasonVersion)return;
   polls=editions;renderAwards(winners);
-  $('pollSelect').innerHTML=editions.length?editions.map(p=>`<option value="${p.poll_id}">${esc(p.poll_type)} · ${esc(editionLabel(p))} · ${esc(dateText(p.poll_date))}</option>`).join(''):'<option>No polls available</option>';
-  $('pollSelect').disabled=!editions.length;
+  const types=[...new Set(editions.map(p=>p.poll_type))].sort();
+  $('seasonPollType').innerHTML=types.length?types.map(type=>`<option value="${esc(type)}">${esc(type)}</option>`).join(''):'<option>No polls available</option>';
+  $('seasonPollType').value=types.includes(previousType)?previousType:types.includes('AP')?'AP':types[0]||'';
+  $('seasonPollType').disabled=!types.length;
   $('coverage').textContent=`Loaded seasons: ${seasons.map(s=>s.year).join(', ')}. This season has ${editions.length} available poll edition${editions.length===1?'':'s'}. ${editions.length&&editions.every(p=>p.is_final)?'Only final polls are currently available for this season. Weekly coverage has not been loaded.':'The selector lists only editions stored in the database.'}`;
-  if(editions.length)await selectPoll();else{resetRanks('No polls are available for this season.');status('Connected to Supabase · no polls for this season',true);}
- }catch(error){if(version===seasonVersion){$('pollSelect').innerHTML='<option>Polls unavailable</option>';$('awardEmpty').textContent='Season data could not be loaded.';resetRanks('Season data could not be loaded.');fail(error);}}
+  await selectSeasonPollType();
+ }catch(error){if(version===seasonVersion){$('seasonPollType').disabled=true;$('seasonPollType').innerHTML='<option>Poll types unavailable</option>';$('pollSelect').innerHTML='<option>Polls unavailable</option>';$('awardEmpty').textContent='Season data could not be loaded.';resetRanks('Season data could not be loaded.');fail(error);}}
 }
 async function initialize(){
  const version=++loadVersion;++seasonVersion;++pollVersion;
- const previous=$('seasonSelect').value;$('refresh').disabled=true;$('seasonSelect').disabled=true;$('pollSelect').disabled=true;notice('');status('Connecting to Supabase…');
+ const previous=$('seasonSelect').value;$('refresh').disabled=true;$('seasonSelect').disabled=true;$('seasonPollType').disabled=true;$('pollSelect').disabled=true;notice('');status('Connecting to Supabase…');
  resetRanks('Loading live data…');$('awards').innerHTML='';$('awardEmpty').hidden=false;$('awardEmpty').textContent='Loading live data…';
  try{
   seasons=await get('season',{select:'season_id,year',order:'year.desc,season_id.asc'});if(version!==loadVersion)return;
@@ -129,7 +140,7 @@ async function initialize(){
  }catch(error){if(version===loadVersion){resetRanks('Unable to load data.');$('awardEmpty').textContent='Unable to load data.';fail(error);}}
  finally{if(version===loadVersion)$('refresh').disabled=false;}
 }
-$('seasonSelect').addEventListener('change',selectSeason);$('pollSelect').addEventListener('change',selectPoll);$('teamSearch').addEventListener('input',renderRanks);$('refresh').addEventListener('click',initialize);
+$('seasonPollType').addEventListener('change',selectSeasonPollType);$('seasonSelect').addEventListener('change',selectSeason);$('pollSelect').addEventListener('change',selectPoll);$('teamSearch').addEventListener('input',renderRanks);$('refresh').addEventListener('click',initialize);
 $('copySql').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sql').textContent);$('copySql').textContent='Copied';setTimeout(()=>$('copySql').textContent='Copy selected-poll SQL',2000);}catch{notice('Select and copy the SQL text below manually.');}});
 
 // Independent report state keeps season browsing unchanged.
